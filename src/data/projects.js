@@ -2,6 +2,7 @@ import mindlyImage from "../images/mindly_project.webp";
 import shiftImage from "../images/shift_project.webp";
 import sorryboxImage from "../images/sorrybox_project.webp";
 import sushiImage from "../images/sushi_project.png";
+import kouchiImage from "../images/kouchi_project.png";
 import azyoImage from "../images/azyo_project.png";
 
 export const projects = [
@@ -19,6 +20,18 @@ export const projects = [
 	},
 	{
 		id: "02",
+		name: "KOUCHI",
+		category: "Web Design/Development",
+		description:
+			"KOUCHI is an independent digital studio in Belgium that designs and builds showcase websites, complete sites for growing businesses, and custom SaaS platforms from scratch. The project covers the full process from strategy and design to development and launch, with a focus on tailored design, fast performance, and easy content management.",
+		year: "2026",
+		stack: ["Web Design", "UI/UX", "Development"],
+		image: kouchiImage,
+		url: "https://www.kouchi.eu/",
+		variant: 4,
+	},
+	{
+		id: "03",
 		name: "AZYO",
 		category: " Product Design/Webdevelopment",
 		description:
@@ -30,7 +43,7 @@ export const projects = [
 		variant: 4,
 	},
 	{
-		id: "03",
+		id: "04",
 		name: "SHIFT Festival",
 		category: "UI/UX & Web Design",
 		description:
@@ -42,7 +55,7 @@ export const projects = [
 		variant: 1,
 	},
 	{
-		id: "04",
+		id: "05",
 		name: "Sorrybox",
 		category: "Web Design/Development",
 		description:
@@ -54,7 +67,7 @@ export const projects = [
 		variant: 2,
 	},
 	{
-		id: "05",
+		id: "06",
 		name: "So Sushi",
 		category: "Web Design/Development",
 		description:
