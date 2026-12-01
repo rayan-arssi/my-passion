@@ -1,0 +1,426 @@
+/* =========================================================
+   KEYBOARD HERO
+   ========================================================= */
+
+.kbd-hero {
+  /* Palette */
+  --kb-ink: #151410;
+  --kb-cream: #f2eadf;
+  --kb-coral: #ee5b3b;
+  --kb-blue: #3d6bff;
+  --kb-lime: #c9f27a;
+  --kb-edge-cream: #9a958a;
+  --kb-section: #1b1b1d;
+
+  /* Theme tokens — switch data-theme="light" for the light theme */
+  --kb-bg: var(--kb-section);
+  --kb-text: var(--kb-cream);
+  --kb-muted: rgba(242, 234, 223, 0.62);
+  --kb-key-face: var(--kb-cream);
+  --kb-key-edge: var(--kb-edge-cream);
+  --kb-key-text: var(--kb-ink);
+  --kb-focus: var(--kb-coral);
+
+  /* Size system */
+  --kb-key: clamp(40px, 14.8vw, 112px);
+  --kb-gap: clamp(5px, 1.6vw, 12px);
+  --kb-depth: 9px;
+  --kb-radius: 12px;
+  --kb-width: calc(5.5 * var(--kb-key) + 4.5 * var(--kb-gap));
+
+  /* Decorative keycaps */
+  --kb-deco-key: clamp(38px, 6.6vw, 68px);
+  --kb-deco-face: #2a2a2d;
+  --kb-deco-edge: #151410;
+  --kb-deco-text: #6b665c;
+
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.4vh, 34px);
+  padding: calc(64px + env(safe-area-inset-top)) var(--pad-x) clamp(30px, 6vh, 64px);
+  background: var(--kb-bg);
+  color: var(--kb-text);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.kbd-hero[data-theme="light"] {
+  --kb-bg: var(--kb-cream);
+  --kb-text: var(--kb-ink);
+  --kb-muted: rgba(21, 20, 16, 0.62);
+  --kb-key-face: var(--kb-ink);
+  --kb-key-edge: #000000;
+  --kb-key-text: var(--kb-cream);
+}
+
+/* ---------- Screen-reader heading ---------- */
+
+.kbd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Intro copy ---------- */
+
+.kbd-topline {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(0.56rem, 0.9vw, 0.72rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--kb-text);
+  opacity: 0.82;
+}
+
+.kbd-hint {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.6rem, 0.85vw, 0.72rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--kb-muted);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .kbd-hint {
+    display: none;
+  }
+}
+
+.kbd-egg {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--kb-gap) * -1);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.6rem, 0.85vw, 0.72rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--kb-coral);
+}
+
+/* ---------- Keyboard frame ---------- */
+
+.kbd-frame {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kb-gap);
+  width: var(--kb-width);
+}
+
+.kbd-row {
+  display: flex;
+  gap: var(--kb-gap);
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.kbd-row--offset {
+  margin-left: calc(var(--kb-key) / 2 + var(--kb-gap) / 2);
+}
+
+.kbd-row--wide {
+  width: 100%;
+}
+
+.kbd-deco-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kbd-deco {
+  --kb-deco-w: var(--kb-deco-key);
+  --kb-key: var(--kb-deco-key);
+  --kb-depth: 7px;
+  --kb-radius: 10px;
+  position: absolute;
+  transform: rotate(var(--deco-rot, 0deg));
+  pointer-events: auto;
+}
+
+.kbd-deco--wide {
+  --kb-deco-w: calc(var(--kb-deco-key) * 1.55);
+}
+
+.kbd-deco--tall {
+  --kb-key: calc(var(--kb-deco-key) * 1.35);
+  --kb-deco-w: var(--kb-deco-key);
+}
+
+.kbd-deco--big {
+  --kb-key: calc(var(--kb-deco-key) * 1.15);
+  --kb-deco-w: calc(var(--kb-deco-key) * 1.35);
+}
+
+.kbd-deco__float {
+  animation: kbd-deco-float var(--deco-dur, 8s) ease-in-out var(--deco-delay, 0s)
+    infinite alternate;
+  will-change: transform;
+}
+
+.kbd-key--deco {
+  --face: var(--kb-deco-face);
+  --edge: var(--kb-deco-edge);
+  --text: var(--kb-deco-text);
+  width: var(--kb-deco-w);
+  cursor: default;
+}
+
+.kbd-key--deco .kbd-key__face {
+  font-weight: 700;
+  font-size: clamp(11px, 1.4vw, 15px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.kbd-key--deco .kbd-key__face--glyph {
+  font-family: var(--font-display);
+  font-size: clamp(15px, 1.8vw, 22px);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.kbd-deco--coral .kbd-key__face {
+  color: var(--kb-coral);
+}
+
+.kbd-deco--blue .kbd-key__face {
+  color: var(--kb-blue);
+}
+
+.kbd-deco--lime .kbd-key__face {
+  color: var(--kb-lime);
+}
+
+@keyframes kbd-deco-float {
+  from {
+    transform: translateY(calc(var(--deco-float, 5px) * -1));
+  }
+
+  to {
+    transform: translateY(var(--deco-float, 5px));
+  }
+}
+
+@media (max-width: 1024px) {
+  .kbd-deco:nth-child(n + 11) {
+    display: none;
+  }
+}
+
+/* ---------- Keycaps ---------- */
+
+.kbd-key {
+  --face: var(--kb-key-face);
+  --edge: var(--kb-key-edge);
+  --text: var(--kb-key-text);
+
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: var(--kb-key);
+  height: calc(var(--kb-key) + var(--kb-depth));
+  padding: 0;
+  border: 0;
+  border-radius: var(--kb-radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kbd-key::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--kb-depth);
+  height: var(--kb-key);
+  border-radius: var(--kb-radius);
+  background: var(--edge);
+}
+
+.kbd-key__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--kb-key);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--kb-radius);
+  background: var(--face);
+  color: var(--text);
+  transform: translateY(0);
+  transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  z-index: 1;
+}
+
+.kbd-key:focus-visible {
+  outline: 2px solid var(--kb-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Key variants ---------- */
+
+.kbd-key--letter .kbd-key__face {
+  font-family: var(--font-display);
+  font-size: calc(var(--kb-key) * 0.54);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.kbd-key--wide .kbd-key__face {
+  padding: 0 calc(var(--kb-key) * 0.14);
+  font-weight: 700;
+  font-size: clamp(12px, 1.5vw, 18px);
+  letter-spacing: 0.13em;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.kbd-key--skill {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.kbd-key--design {
+  flex-grow: 1.15;
+}
+
+.kbd-key--code {
+  flex-grow: 1;
+}
+
+.kbd-key--tools {
+  flex-grow: 1.3;
+}
+
+.kbd-key--space {
+  flex: 3.2 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.kbd-key--space .kbd-key__face {
+  padding: 0 calc(var(--kb-key) * 0.2);
+  font-weight: 500;
+  font-size: clamp(13px, 1.6vw, 19px);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.kbd-key--enter {
+  flex: 1.4 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.kbd-key--enter .kbd-key__face {
+  padding: 0 calc(var(--kb-key) * 0.12);
+  font-size: clamp(13px, 1.5vw, 18px);
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+/* Coloured keys keep their colour in both themes */
+.kbd-key--coral {
+  --face: var(--kb-coral);
+  --edge: #a63a20;
+  --text: #ffffff;
+}
+
+.kbd-key--blue {
+  --face: var(--kb-blue);
+  --edge: #2948b0;
+  --text: #ffffff;
+}
+
+.kbd-key--lime {
+  --face: var(--kb-lime);
+  --edge: #92b84a;
+  --text: var(--kb-ink);
+}
+
+/* ---------- Press / hover ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .kbd-key:hover .kbd-key__face {
+    transform: translateY(-2px);
+  }
+}
+
+.kbd-key.is-pressed .kbd-key__face,
+.kbd-key:active .kbd-key__face {
+  transform: translateY(5px);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .kbd-hero {
+    --kb-deco-key: clamp(34px, 9vw, 44px);
+    gap: clamp(14px, 4vw, 24px);
+    padding-top: calc(58px + env(safe-area-inset-top));
+  }
+
+  .kbd-hint {
+    display: none;
+  }
+
+  .kbd-deco:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .kbd-key__face {
+    transition: none;
+  }
+
+  .kbd-deco__float {
+    animation: none;
+  }
+
+  .kbd-key:hover .kbd-key__face {
+    transform: none;
+  }
+
+  .kbd-key.is-pressed .kbd-key__face,
+  .kbd-key:active .kbd-key__face {
+    transform: none;
+    filter: brightness(0.82);
+  }
+}

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './styles/global.css';
 import './styles/hero.css';
+import './styles/keyboard-hero.css';
 import './styles/sections.css';
 import './styles/misc.css';
 

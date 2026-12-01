@@ -32,6 +32,7 @@
 html {
   position: relative;
   scroll-behavior: initial;
+  overflow-x: clip;
 }
 
 html.lenis,
