@@ -4,6 +4,8 @@ import { motion, useMotionValue } from 'framer-motion';
 export default function Cursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [overDark, setOverDark] = useState(false);
+  const [overRow, setOverRow] = useState(false);
 
   const x = useMotionValue(-200);
   const y = useMotionValue(-200);
@@ -15,11 +17,18 @@ export default function Cursor() {
     document.documentElement.classList.add('has-cursor');
 
     const move = (e) => {
+      const target = e.target instanceof Element ? e.target : null;
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
+      setOverDark(Boolean(target?.closest('.whatido')));
+      setOverRow(Boolean(target?.closest('.whatido-item')));
     };
-    const leave = () => setVisible(false);
+    const leave = () => {
+      setVisible(false);
+      setOverDark(false);
+      setOverRow(false);
+    };
 
     window.addEventListener('mousemove', move);
     document.documentElement.addEventListener('mouseleave', leave);
@@ -34,7 +43,9 @@ export default function Cursor() {
 
   return (
     <motion.div
-      className="cursor-dot"
+      className={`cursor-dot${overDark ? ' cursor-dot--cream' : ''}${
+        overRow ? ' cursor-dot--grow' : ''
+      }`}
       style={{ x, y, opacity: visible ? 1 : 0 }}
       transition={{ duration: 0.15 }}
     />

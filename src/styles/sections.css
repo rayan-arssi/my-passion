@@ -890,138 +890,408 @@
    WHAT I DO
    ========================================================= */
 
+.whatido {
+	--line: var(--line-cream);
+	--whatido-accent: var(--orange);
+	--whatido-accent-edge: var(--orange-edge);
+	--whatido-accent-ink: #ffffff;
+	position: relative;
+	overflow: clip;
+	padding-top: clamp(96px, 14vh, 170px);
+	padding-bottom: clamp(76px, 12vh, 150px);
+	scroll-margin-top: clamp(96px, 12vh, 128px);
+	color: var(--cream);
+	background:
+		radial-gradient(circle at 84% 18%, rgba(59, 102, 255, 0.11), transparent 28%),
+		radial-gradient(circle at 10% 82%, rgba(240, 90, 58, 0.09), transparent 30%),
+		var(--bg);
+}
+
+.whatido-head {
+	padding-top: clamp(8px, 1.8vh, 20px);
+	padding-bottom: clamp(18px, 3vh, 28px);
+	margin-bottom: clamp(34px, 6vh, 64px);
+	border-bottom: 1px solid var(--line);
+}
+
+.whatido .section-title {
+	color: var(--cream);
+}
+
+.whatido .handnote {
+	margin-bottom: 4px;
+	color: var(--orange);
+}
+
 .whatido-togglewrap {
-	margin-bottom: 54px;
+	margin-bottom: clamp(30px, 5vh, 54px);
 }
 
 .whatido-toggle {
 	display: inline-flex;
-	border: 2.5px solid var(--ink);
-	border-radius: 60px;
-	overflow: hidden;
-	background: var(--cream-dark);
-	position: relative;
+	gap: 6px;
+	padding: 6px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.045),
+		0 12px 30px rgba(0, 0, 0, 0.24);
 }
 
 .whatido-togglebtn {
 	position: relative;
-	padding: 16px 34px;
-	font-family: var(--font-display);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 12px 24px;
+	background: var(--cream);
+	color: var(--bg);
+	border-radius: 999px;
+	font-family: var(--font-body);
+	font-size: clamp(0.68rem, 0.9vw, 0.78rem);
+	font-weight: 700;
+	letter-spacing: 0.16em;
 	text-transform: uppercase;
-	font-size: clamp(1rem, 1.6vw, 1.5rem);
-	letter-spacing: 0.05em;
-	color: var(--ink);
-	z-index: 1;
 	white-space: nowrap;
+	box-shadow: 0 5px 0 var(--cream-edge);
+	transition:
+		transform 0.14s var(--ease-out),
+		box-shadow 0.14s var(--ease-out),
+		background-color 0.22s var(--ease-out),
+		color 0.22s var(--ease-out);
 }
 
 .whatido-togglebtn--active {
-	color: var(--cream);
+	background: var(--orange);
+	color: var(--bg);
+	transform: translateY(3px);
+	box-shadow: 0 2px 0 var(--orange-edge);
 }
 
-.whatido-togglefill {
-	position: absolute;
-	inset: 0;
-	background: var(--ink);
-	border-radius: 58px;
-	z-index: -1;
+.whatido-togglebtn:hover:not(.whatido-togglebtn--active) {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 0 var(--cream-edge);
+}
+
+.whatido-togglebtn:active {
+	transform: translateY(5px);
+	box-shadow: 0 1px 0 var(--cream-edge);
+}
+
+.whatido-togglebtn--active:active {
+	transform: translateY(6px);
+	box-shadow: 0 1px 0 var(--orange-edge);
+}
+
+.whatido-togglebtn:focus-visible,
+.whatido-item:focus-visible {
+	outline: 2px solid var(--lime);
+	outline-offset: 3px;
 }
 
 .whatido-body {
 	display: grid;
-	grid-template-columns: 1fr minmax(140px, 220px);
-	gap: 40px;
-	align-items: start;
+	grid-template-columns: minmax(0, 1fr) minmax(140px, 220px);
+	gap: clamp(32px, 6vw, 80px);
+	align-items: center;
+}
+
+.whatido-mode {
+	min-width: 0;
 }
 
 .whatido-mode-label {
 	display: inline-block;
+	margin-bottom: 20px;
 	font-family: var(--font-hand);
-	font-size: 1.3rem;
-	color: var(--orange-deep);
-	margin-bottom: 18px;
-	transform: rotate(-1deg);
+	font-size: clamp(1.25rem, 2vw, 1.7rem);
+	line-height: 1;
+	color: var(--orange);
+	transform: rotate(-1.2deg);
 }
 
 .whatido-list {
-	border-top: 2px solid var(--line);
+	border-top: 1px solid var(--line);
 }
 
 .whatido-item {
-	display: flex;
-	align-items: center;
-	gap: 22px;
-	padding: 18px 4px;
-	border-bottom: 2px solid var(--line);
+	--row-face: var(--orange);
+	--row-edge: var(--orange-edge);
+	--row-ink: #ffffff;
+	--row-meta-ink: var(--bg);
 	position: relative;
-	overflow: hidden;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: clamp(14px, 2vw, 26px);
+	min-height: 76px;
+	padding: clamp(14px, 2vw, 20px) clamp(4px, 1vw, 10px);
+	border-bottom: 1px solid var(--line);
+	color: var(--cream);
+	cursor: pointer;
+	transition:
+		transform 0.22s var(--ease-out),
+		background-color 0.22s var(--ease-out),
+		color 0.18s var(--ease-out),
+		box-shadow 0.22s var(--ease-out),
+		border-color 0.22s var(--ease-out),
+		border-radius 0.22s var(--ease-out);
+}
+
+.whatido-item--orange {
+	--row-face: var(--orange);
+	--row-edge: var(--orange-edge);
+	--row-ink: #ffffff;
+	--row-meta-ink: var(--bg);
+}
+
+.whatido-item--cream {
+	--row-face: var(--cream);
+	--row-edge: var(--cream-edge);
+	--row-ink: var(--bg);
+	--row-meta-ink: var(--bg);
+}
+
+.whatido-item--blue {
+	--row-face: var(--blue);
+	--row-edge: var(--blue-edge);
+	--row-ink: #ffffff;
+	--row-meta-ink: #ffffff;
+}
+
+.whatido-item--lime {
+	--row-face: var(--lime);
+	--row-edge: var(--lime-edge);
+	--row-ink: var(--bg);
+	--row-meta-ink: var(--bg);
 }
 
 .whatido-num {
-	font-size: 0.7rem;
+	font-family: var(--font-body);
+	font-size: clamp(0.64rem, 0.8vw, 0.72rem);
 	font-weight: 700;
-	letter-spacing: 0.2em;
-	color: var(--orange-deep);
+	letter-spacing: 0.18em;
+	color: var(--orange);
+	transition:
+		opacity 0.18s var(--ease-out),
+		transform 0.2s var(--ease-out),
+		color 0.18s var(--ease-out);
 }
 
 .whatido-name {
 	font-family: var(--font-display);
-	text-transform: uppercase;
-	font-size: clamp(1.4rem, 3.4vw, 3rem);
+	font-size: clamp(1.55rem, 3.8vw, 3.25rem);
+	line-height: 0.92;
 	letter-spacing: 0.01em;
+	text-transform: uppercase;
+}
+
+.whatido-cue {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	justify-self: end;
+	color: var(--row-meta-ink);
+	font-family: var(--font-body);
+	font-size: clamp(0.62rem, 0.78vw, 0.72rem);
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translateX(-8px);
+	transition:
+		opacity 0.18s var(--ease-out),
+		transform 0.22s var(--ease-out);
+}
+
+.whatido-cue-arrow {
+	font-size: 1.35rem;
 	line-height: 1;
 }
 
-.whatido-brush {
-	position: absolute;
-	left: 0;
-	bottom: 0;
-	width: 100%;
-	height: 6px;
-	background: var(--orange);
-	transform: scaleX(0);
-	transform-origin: left;
-	transition: transform 0.5s var(--ease-out);
+@media (hover: hover) and (pointer: fine) {
+	.whatido-item:hover {
+		z-index: 2;
+		background: var(--row-face);
+		color: var(--row-ink);
+		border-color: transparent;
+		border-radius: 10px;
+		box-shadow: 0 6px 0 var(--row-edge);
+		transform: translate(12px, -1px);
+	}
 }
 
-.whatido-item:hover .whatido-brush {
-	transform: scaleX(1);
+.whatido-item:focus-visible {
+	z-index: 3;
+	background: var(--row-face);
+	color: var(--row-ink);
+	border-color: transparent;
+	border-radius: 10px;
+	box-shadow: 0 6px 0 var(--row-edge);
+	transform: translate(12px, -1px);
+}
+
+.whatido-item.is-pressed {
+	z-index: 3;
+	background: var(--row-face);
+	color: var(--row-ink);
+	border-color: transparent;
+	border-radius: 10px;
+	box-shadow: 0 2px 0 var(--row-edge);
+	transform: translate(12px, 4px);
+}
+
+.whatido-item:hover .whatido-num,
+.whatido-item:focus-visible .whatido-num,
+.whatido-item.is-pressed .whatido-num {
+	opacity: 0;
+	color: var(--row-meta-ink);
+	transform: translateX(-6px);
+}
+
+.whatido-item:hover .whatido-cue,
+.whatido-item:focus-visible .whatido-cue,
+.whatido-item.is-pressed .whatido-cue {
+	opacity: 1;
+	transform: translateX(0);
 }
 
 .whatido-side {
 	position: relative;
+	justify-self: end;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	max-width: 220px;
 	aspect-ratio: 1;
-	border: 2px dashed var(--ink);
+}
+
+.whatido-side-ring {
+	position: absolute;
+	inset: 0;
+	border: 1px dashed var(--cream);
 	border-radius: 50%;
+	animation: whatidoSpin 30s linear infinite;
+}
+
+.whatido-side-ring::after {
+	content: '';
+	position: absolute;
+	top: 13%;
+	right: 15%;
+	width: 8px;
+	height: 8px;
+	background: var(--whatido-accent);
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px rgba(242, 232, 220, 0.08);
+	transition: background-color 0.3s var(--ease-out);
+}
+
+.whatido-side-inner {
+	position: relative;
+	z-index: 1;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	color: var(--ink);
+	gap: 8px;
+	text-align: center;
 }
 
 .whatido-side-big {
 	font-family: var(--font-display);
-	font-size: clamp(3.4rem, 6vw, 6rem);
-	line-height: 1;
+	font-size: clamp(3.5rem, 7vw, 6rem);
+	line-height: 0.8;
+	color: var(--whatido-accent);
+	transition: color 0.3s var(--ease-out);
+}
+
+.whatido-side-big--dev {
+	font-size: clamp(2.4rem, 5vw, 4rem);
+	letter-spacing: 0.02em;
 }
 
 .whatido-side-sub {
-	font-size: 0.66rem;
+	font-family: var(--font-body);
+	font-size: clamp(0.54rem, 0.7vw, 0.64rem);
 	font-weight: 700;
-	letter-spacing: 0.3em;
+	letter-spacing: 0.24em;
+	color: var(--cream);
+	opacity: 0.7;
 }
 
-@media (max-width: 760px) {
+@keyframes whatidoSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (max-width: 767px) {
 	.whatido-body {
 		grid-template-columns: 1fr;
+		gap: 36px;
 	}
 
 	.whatido-side {
-		display: none;
+		justify-self: start;
+		width: min(38vw, 124px);
+		max-width: 124px;
+	}
+
+	.whatido-toggle {
+		display: flex;
+		width: 100%;
 	}
 
 	.whatido-togglebtn {
-		padding: 14px 22px;
+		flex: 1;
+		min-height: 46px;
+		padding: 12px 10px;
+		font-size: clamp(0.6rem, 2.6vw, 0.72rem);
+		letter-spacing: 0.1em;
+	}
+
+	.whatido-item {
+		min-height: 56px;
+		padding: 15px 4px;
+		gap: 12px;
+	}
+
+	.whatido-name {
+		font-size: clamp(1.5rem, 8vw, 2.35rem);
+	}
+
+	.whatido-item:hover,
+	.whatido-item:focus-visible,
+	.whatido-item.is-pressed {
+		transform: translateX(6px);
+	}
+
+	.whatido-mode-label {
+		font-size: 1.35rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.whatido-side-ring {
+		animation: none;
+	}
+
+	.whatido-togglebtn,
+	.whatido-item,
+	.whatido-num,
+	.whatido-cue,
+	.whatido-side-big,
+	.whatido-side-ring::after {
+		transition: none;
+	}
+
+	.whatido-item:hover,
+	.whatido-item:focus-visible,
+	.whatido-item.is-pressed {
+		transform: none;
 	}
 }

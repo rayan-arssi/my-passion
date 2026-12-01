@@ -20,9 +20,12 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
       <button
         className={`nav-menu${menuOpen ? ' nav-menu--open' : ''}`}
         onClick={() => setMenuOpen(!menuOpen)}
+        aria-expanded={menuOpen}
+        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
       >
         <span className="nav-menu-label">{menuOpen ? 'CLOSE' : 'MENU'}</span>
         <span className="nav-menu-icon" aria-hidden="true">
+          <i />
           <i />
           <i />
         </span>
