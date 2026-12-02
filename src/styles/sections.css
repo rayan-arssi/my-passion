@@ -901,10 +901,7 @@
 	padding-bottom: clamp(76px, 12vh, 150px);
 	scroll-margin-top: clamp(96px, 12vh, 128px);
 	color: var(--cream);
-	background:
-		radial-gradient(circle at 84% 18%, rgba(59, 102, 255, 0.11), transparent 28%),
-		radial-gradient(circle at 10% 82%, rgba(240, 90, 58, 0.09), transparent 30%),
-		var(--bg);
+	background: var(--bg);
 }
 
 .whatido-head {

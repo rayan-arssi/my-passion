@@ -21,10 +21,14 @@ export default function Cursor() {
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
-      setOverDark(Boolean(target?.closest('.whatido, .about')));
+      setOverDark(
+        Boolean(target?.closest('.whatido, .about, .contact, .footer, .mm, .kbd-hero')),
+      );
       setOverRow(
         Boolean(
-          target?.closest('.whatido-item, .about-tl-row, .statement-keycap'),
+          target?.closest(
+            '.whatido-item, .about-tl-row, .statement-keycap, .contact-mail, .contact-keycap, .contact-submit, .contact-reset, .footer-top',
+          ),
         ),
       );
     };

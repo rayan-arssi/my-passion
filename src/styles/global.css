@@ -7,7 +7,9 @@
   --bg: #1a1a1a;
   --bg-light: #f2e8dc;
   --surface: #232323;
+  --surface-deep: #0f0f0f;
   --cream: #f2e8dc;
+  --muted: rgba(242, 232, 220, 0.75);
   --cream-dark: #eae0d2;
   --cream-edge: #a89f94;
   --beige: #e4d8c6;
@@ -272,12 +274,7 @@ h4 {
   margin-right: 0;
 }
 
-/* ---------- Rotating globe ---------- */
-
-.globe-spin {
-  animation: globeSpin 26s linear infinite;
-  transform-origin: 50% 50%;
-}
+/* ---------- Rotating badge ---------- */
 
 @keyframes globeSpin {
   from { transform: rotate(0deg); }
