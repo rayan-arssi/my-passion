@@ -21,8 +21,8 @@ export default function Cursor() {
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
-      setOverDark(Boolean(target?.closest('.whatido')));
-      setOverRow(Boolean(target?.closest('.whatido-item')));
+      setOverDark(Boolean(target?.closest('.whatido, .about')));
+      setOverRow(Boolean(target?.closest('.whatido-item, .about-tl-row')));
     };
     const leave = () => {
       setVisible(false);

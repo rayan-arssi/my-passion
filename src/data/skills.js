@@ -82,11 +82,3 @@ export const devDisciplines = [
 	"BACKEND",
 	"3D WEB",
 ];
-
-export const timeline = [
-	{ year: "2022", text: "Started creative / technical studies" },
-	{ year: "2023", text: "Multimedia & Creative Technology" },
-	{ year: "2024", text: "Multimedia & Creative Technology" },
-	{ year: "2025", text: "Internships + Advanced web / design projects" },
-	{ year: "2026", text: "Graduate / entering the professional world" },
-];
