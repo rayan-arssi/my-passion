@@ -89,6 +89,7 @@ const SKILL_IDS = SKILLS.map((key) => key.id);
 export default function Hero() {
 	const [pressed, setPressed] = useState(() => new Set());
 	const [showEgg, setShowEgg] = useState(false);
+	const heroRef = useRef(null);
 	const decoCount = useRef(0);
 	const timers = useRef([]);
 
@@ -155,6 +156,9 @@ export default function Hero() {
 
 		const onKeyDown = (e) => {
 			if (isTyping(e.target)) return;
+
+			const rect = heroRef.current?.getBoundingClientRect();
+			if (!rect || rect.bottom <= 0 || rect.top >= window.innerHeight) return;
 
 			const key = e.key;
 			const decoIds = DECO_KEY_MAP[key];
@@ -247,7 +251,7 @@ export default function Hero() {
 	);
 
 	return (
-		<section className="kbd-hero" id="top" data-theme={THEME}>
+		<section className="kbd-hero" id="top" data-theme={THEME} ref={heroRef}>
 			<h1 className="kbd-sr-only">
 				Rayan Arssi, digital designer and web and frontend developer
 			</h1>

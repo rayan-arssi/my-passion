@@ -4,18 +4,31 @@ import { scrollToId } from '../lib/scroll';
 
 export default function Navbar({ menuOpen, setMenuOpen }) {
   const [overToolbox, setOverToolbox] = useState(false);
+  const [overStatement, setOverStatement] = useState(false);
 
   useEffect(() => {
-    const section = document.getElementById('skills');
-    if (!section) return undefined;
+    const toolbox = document.getElementById('skills');
+    const statement = document.getElementById('statement');
+    if (!toolbox && !statement) return undefined;
 
     let frame = 0;
 
     const update = () => {
       frame = 0;
-      const rect = section.getBoundingClientRect();
       const navLine = 46;
-      setOverToolbox(rect.top <= navLine && rect.bottom >= navLine);
+      const toolboxRect = toolbox?.getBoundingClientRect();
+      const statementRect = statement?.getBoundingClientRect();
+
+      setOverToolbox(
+        Boolean(toolboxRect && toolboxRect.top <= navLine && toolboxRect.bottom >= navLine),
+      );
+      setOverStatement(
+        Boolean(
+          statementRect &&
+            statementRect.top <= navLine &&
+            statementRect.bottom >= navLine,
+        ),
+      );
     };
 
     const schedule = () => {
@@ -35,7 +48,9 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
 
   return (
     <motion.header
-      className={`nav${overToolbox ? ' nav--toolbox' : ''}`}
+      className={`nav${overToolbox ? ' nav--toolbox' : ''}${
+        overStatement ? ' nav--statement' : ''
+      }`}
       initial={{ y: -60, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}

@@ -22,7 +22,11 @@ export default function Cursor() {
       y.set(e.clientY);
       setVisible(true);
       setOverDark(Boolean(target?.closest('.whatido, .about')));
-      setOverRow(Boolean(target?.closest('.whatido-item, .about-tl-row')));
+      setOverRow(
+        Boolean(
+          target?.closest('.whatido-item, .about-tl-row, .statement-keycap'),
+        ),
+      );
     };
     const leave = () => {
       setVisible(false);
