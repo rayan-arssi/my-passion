@@ -1,222 +1,328 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getLenis } from "../lib/scroll";
-import ProjectPoster from "./ProjectPoster";
 import Reveal from "./Reveal";
 import { projects } from "../data/projects";
 
 const ease = [0.22, 1, 0.36, 1];
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function WorkRow({ project, onOpen }) {
-	const rowVariants = {
-		hidden: { opacity: 0, y: 70 },
-		visible: {
-			opacity: 1,
-			y: 0,
-			transition: {
-				duration: 0.8,
-				ease,
-				staggerChildren: 0.07,
-				delayChildren: 0.08,
-			},
-		},
-		hover: { transition: { duration: 0.3 } },
-	};
+const rowVariants = {
+	hidden: { opacity: 0, y: 32 },
+	visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease } },
+};
 
-	const posterVariants = {
-		hidden: { scale: 0.96, opacity: 0.6 },
-		visible: { scale: 1, opacity: 1, transition: { duration: 0.8, ease } },
-		hover: {
-			scale: 1.06,
-			rotate: -2,
-			transition: { type: "spring", stiffness: 220, damping: 16 },
-		},
-	};
+const staticVariants = {
+	hidden: {},
+	visible: {},
+};
 
-	const itemVariants = {
-		hidden: { opacity: 0, y: 24 },
-		visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
-	};
-
-	const extraVariants = {
-		hidden: { opacity: 0, y: 10 },
-		visible: { opacity: 0, y: 10 },
-		hover: { opacity: 1, y: 0, transition: { duration: 0.45, ease } },
-	};
-
-	const open = (e) => {
-		e.stopPropagation();
-		if (project.comingSoon) return;
-		onOpen(project);
-	};
+function WorkRow({ project, index, onOpen }) {
+	const reduceMotion = useReducedMotion();
 
 	return (
-		<motion.div
+		<motion.button
+			type="button"
 			className="work-row"
 			data-cursor="VIEW"
-			onClick={open}
-			initial="hidden"
-			whileInView="visible"
-			whileHover="hover"
-			viewport={{ once: true, margin: "-8% 0px" }}
-			variants={rowVariants}
+			aria-haspopup="dialog"
+			aria-label={`Open ${project.title} project details`}
+			onClick={(event) => onOpen(index, event.currentTarget)}
+			variants={reduceMotion ? staticVariants : rowVariants}
 		>
-			<motion.span className="work-index" variants={itemVariants}>
-				{project.id}
-			</motion.span>
+			<span className="work-number">{project.number}</span>
 
-			<motion.div className="work-poster" variants={posterVariants}>
-				<ProjectPoster project={project} />
-			</motion.div>
+			<span className="work-thumb">
+				<img src={project.image} alt={project.imageAlt} loading="lazy" decoding="async" />
+			</span>
 
-			<div className="work-info">
-				<motion.h3 className="work-name" variants={itemVariants}>
-					{project.name}
-				</motion.h3>
-				<motion.p className="work-cat" variants={itemVariants}>
-					{project.category}
-				</motion.p>
-				<motion.p className="work-desc" variants={itemVariants}>
-					{project.description}
-				</motion.p>
-				<motion.div className="work-tags" variants={itemVariants}>
-					{project.stack.map((t, i) => (
-						<span
-							key={`${t}-${i}`}
-							className="work-pill"
-							style={{
-								border: "0.5px solid #000",
-								borderRadius: "999px",
-								padding: "0.35rem 0.75rem",
-								display: "inline-flex",
-								alignItems: "center",
-								justifyContent: "center",
-							}}
-						>
-							{t}
+			<span className="work-info">
+				<span className="work-name">{project.title}</span>
+				<span className="work-cat">{project.category}</span>
+				<span className="work-desc">{project.description}</span>
+				<span className="work-tags">
+					{project.tools.map((tool) => (
+						<span key={tool} className="work-chip">
+							{tool}
 						</span>
 					))}
-				</motion.div>
-				<motion.div className="work-links" variants={itemVariants}>
-					{project.url ? (
-						<a
-							href={project.url}
-							target="_blank"
-							rel="noreferrer"
-							onClick={(e) => e.stopPropagation()}
-						>
-							LIVE SITE ↗
-						</a>
-					) : (
-						project.comingSoon && <span className="work-coming">COMING SOON</span>
-					)}
-				</motion.div>
-				<motion.div className="work-extra" variants={extraVariants}>
-					<span>YEAR — {project.year}</span>
-				</motion.div>
-			</div>
-
-			<motion.span className="work-arrow" variants={itemVariants}>
-				↗
-			</motion.span>
-		</motion.div>
+				</span>
+			</span>
+		</motion.button>
 	);
 }
 
-function ProjectModal({ project, onClose }) {
+function ProjectModal({ project, onClose, onPrev, onNext }) {
+	const reduceMotion = useReducedMotion();
+	const cardRef = useRef(null);
+	const pressTimer = useRef(null);
+	const navTimer = useRef(null);
+	const closeTimer = useRef(null);
+	const [pressed, setPressed] = useState(null);
+
+	const clearTimers = () => {
+		window.clearTimeout(pressTimer.current);
+		window.clearTimeout(navTimer.current);
+		window.clearTimeout(closeTimer.current);
+	};
+
+	const press = (key, action, delay = 130) => {
+		window.clearTimeout(pressTimer.current);
+		window.clearTimeout(navTimer.current);
+		setPressed(key);
+		pressTimer.current = window.setTimeout(() => setPressed(null), 160);
+		if (action) navTimer.current = window.setTimeout(action, delay);
+	};
+
 	useEffect(() => {
 		const lenis = getLenis();
+		const previousOverflow = document.body.style.overflow;
 		lenis?.stop();
-		const onKey = (e) => e.key === "Escape" && onClose();
-		window.addEventListener("keydown", onKey);
+		document.body.style.overflow = "hidden";
+
+		const focusTimer = window.setTimeout(() => {
+			cardRef.current?.querySelector(".work-modal-close")?.focus({ preventScroll: true });
+		}, 30);
+
 		return () => {
+			window.clearTimeout(focusTimer);
+			clearTimers();
 			lenis?.start();
-			window.removeEventListener("keydown", onKey);
+			document.body.style.overflow = previousOverflow;
 		};
-	}, [onClose]);
+	}, []);
+
+	useEffect(() => {
+		cardRef.current?.scrollTo({ top: 0 });
+	}, [project.number]);
+
+	useEffect(() => {
+		const onKeyDown = (event) => {
+			if (event.key === "Tab") {
+				const card = cardRef.current;
+				if (!card) return;
+
+				const focusable = Array.from(card.querySelectorAll(FOCUSABLE)).filter(
+					(element) => element.offsetParent !== null
+				);
+				if (!focusable.length) {
+					event.preventDefault();
+					card.focus();
+					return;
+				}
+
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				const activeElement = document.activeElement;
+
+				if (event.shiftKey && (activeElement === first || !card.contains(activeElement))) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && (activeElement === last || !card.contains(activeElement))) {
+					event.preventDefault();
+					first.focus();
+				}
+				return;
+			}
+
+			if (event.repeat) return;
+
+			if (event.key === "Escape") {
+				event.preventDefault();
+				press("esc", null);
+				window.clearTimeout(closeTimer.current);
+				closeTimer.current = window.setTimeout(onClose, reduceMotion ? 0 : 90);
+			} else if (event.key === "ArrowLeft") {
+				event.preventDefault();
+				press("prev", onPrev);
+			} else if (event.key === "ArrowRight") {
+				event.preventDefault();
+				press("next", onNext);
+			}
+		};
+
+		window.addEventListener("keydown", onKeyDown, true);
+		return () => window.removeEventListener("keydown", onKeyDown, true);
+	}, [onClose, onNext, onPrev, reduceMotion]);
+
+	const modalTransition = { duration: reduceMotion ? 0 : 0.2, ease };
 
 	return (
 		<motion.div
-			className="modal"
+			className="work-modal"
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0 }}
-			transition={{ duration: 0.35 }}
+			transition={{ duration: reduceMotion ? 0 : 0.2 }}
 			onClick={onClose}
 		>
 			<motion.div
-				className="modal-card"
-				onClick={(e) => e.stopPropagation()}
-				initial={{ y: 90, opacity: 0, scale: 0.98 }}
-				animate={{ y: 0, opacity: 1, scale: 1 }}
-				exit={{ y: 60, opacity: 0, scale: 0.98 }}
-				transition={{ duration: 0.55, ease }}
+				ref={cardRef}
+				className="work-modal-card"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="work-modal-title"
+				aria-describedby="work-modal-desc"
+				tabIndex={-1}
+				onClick={(event) => event.stopPropagation()}
+				initial={
+					reduceMotion
+						? false
+						: { y: 24, opacity: 0, boxShadow: "0 0 0 rgba(240, 90, 58, 0)" }
+				}
+				animate={{ y: 0, opacity: 1, boxShadow: "0 14px 0 rgba(240, 90, 58, 1)" }}
+				exit={
+					reduceMotion
+						? { opacity: 0 }
+						: { y: 24, opacity: 0, boxShadow: "0 0 0 rgba(240, 90, 58, 0)" }
+				}
+				transition={modalTransition}
 			>
-				<button className="modal-close" data-cursor="CLOSE" onClick={onClose}>
-					CLOSE ✕
-				</button>
+				<header className="work-modal-head">
+					<div className="work-modal-heading">
+						<span className="work-modal-number">{project.number}</span>
+						<h2 className="work-modal-title" id="work-modal-title">
+							{project.title}
+						</h2>
+					</div>
+					<button
+						type="button"
+						className={`work-modal-close${pressed === "esc" ? " is-pressed" : ""}`}
+						data-cursor="CLOSE"
+						aria-label="Close project"
+						onClick={onClose}
+					>
+						ESC <span aria-hidden="true">✕</span>
+					</button>
+				</header>
 
-				<div className="modal-head">
-					<span className="modal-index">{project.id}</span>
-					<h3 className="modal-title">{project.name}</h3>
-					<span className="modal-title-mark" aria-hidden="true">
-						*
-					</span>
+				<div className="work-modal-image">
+					<img src={project.image} alt={project.imageAlt} decoding="async" />
 				</div>
 
-				<div className="modal-poster">
-					<ProjectPoster project={project} large />
-				</div>
-
-				<div className="modal-meta">
-					<div className="modal-metahead">
-						<p className="modal-cat">CATEGORY — {project.category}</p>
-						<div className="modal-stack">
-							{project.stack.map((s, i) => (
-								<span key={`${s}-${i}`} className="modal-pill">
-									{s}
+				<div className="work-modal-grid">
+					<div className="work-modal-meta">
+						<p className="work-modal-cat">CATEGORY — {project.category}</p>
+						<div className="work-modal-chips">
+							{project.tools.map((tool) => (
+								<span key={tool} className="work-chip">
+									{tool}
 								</span>
 							))}
 						</div>
-						{project.url ? (
-							<div className="modal-links">
-								<a href={project.url} target="_blank" rel="noreferrer">
-									LIVE SITE ↗
-								</a>
-							</div>
+						{project.liveUrl ? (
+							<a
+								className="work-modal-live"
+								href={project.liveUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								LIVE SITE <span aria-hidden="true">↗</span>
+							</a>
 						) : null}
 					</div>
-					<p className="modal-desc">{project.description}</p>
+					<p className="work-modal-desc" id="work-modal-desc">
+						{project.description}
+					</p>
 				</div>
+
+				<footer className="work-modal-foot">
+					<button
+						type="button"
+						className={`work-modal-nav${pressed === "prev" ? " is-pressed" : ""}`}
+						aria-label="Previous project"
+						onClick={onPrev}
+					>
+						← PREV
+					</button>
+					<span className="work-modal-hint">use ← → keys to browse</span>
+					<button
+						type="button"
+						className={`work-modal-nav${pressed === "next" ? " is-pressed" : ""}`}
+						aria-label="Next project"
+						onClick={onNext}
+					>
+						NEXT →
+					</button>
+				</footer>
 			</motion.div>
 		</motion.div>
 	);
 }
 
 export default function SelectedWork() {
-	const [active, setActive] = useState(null);
+	const [activeIndex, setActiveIndex] = useState(null);
+	const openerRef = useRef(null);
+	const reduceMotion = useReducedMotion();
+
+	const openProject = useCallback((index, opener) => {
+		openerRef.current = opener;
+		setActiveIndex(index);
+	}, []);
+
+	const closeProject = useCallback(() => setActiveIndex(null), []);
+
+	const previousProject = useCallback(() => {
+		setActiveIndex((index) =>
+			index === null ? index : (index + projects.length - 1) % projects.length
+		);
+	}, []);
+
+	const nextProject = useCallback(() => {
+		setActiveIndex((index) => (index === null ? index : (index + 1) % projects.length));
+	}, []);
+
+	const activeProject = activeIndex === null ? null : projects[activeIndex];
+
+	const listVariants = reduceMotion
+		? staticVariants
+		: {
+				hidden: {},
+				visible: { transition: { staggerChildren: 0.08 } },
+			};
+
 	return (
-		<section className="section work" id="work">
+		<section className="section work" id="work" aria-labelledby="work-title">
 			<div className="container">
-				<header className="section-head">
+				<header className="work-head">
 					<Reveal>
-						<h2 className="section-title">SELECTED WORK</h2>
+						<h2 className="work-title" id="work-title">
+							SELECTED WORK
+						</h2>
 					</Reveal>
 					<Reveal delay={0.12}>
-						<span className="handnote">things I designed + built</span>
+						<span className="work-tagline">things I designed + built</span>
 					</Reveal>
 				</header>
 
-				<div className="work-list">
-					{projects.map((p) => (
-						<WorkRow key={p.id} project={p} onOpen={setActive} />
+				<motion.div
+					className="work-list"
+					initial={reduceMotion ? false : "hidden"}
+					whileInView="visible"
+					viewport={{ once: true, amount: 0.08 }}
+					variants={listVariants}
+				>
+					{projects.map((project, index) => (
+						<WorkRow
+							key={project.number}
+							project={project}
+							index={index}
+							onOpen={openProject}
+						/>
 					))}
-				</div>
+				</motion.div>
 			</div>
 
-			<AnimatePresence>
-				{active && (
-					<ProjectModal project={active} onClose={() => setActive(null)} />
+			<AnimatePresence
+				onExitComplete={() => openerRef.current?.focus({ preventScroll: true })}
+			>
+				{activeProject && (
+					<ProjectModal
+						project={activeProject}
+						onClose={closeProject}
+						onPrev={previousProject}
+						onNext={nextProject}
+					/>
 				)}
 			</AnimatePresence>
 		</section>

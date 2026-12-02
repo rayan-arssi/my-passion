@@ -21,13 +21,17 @@ export default function Cursor() {
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
+      const projectModal = Boolean(target?.closest('.work-modal'));
+      const projectCard = Boolean(target?.closest('.work-modal-card'));
+      const darkModalKey = Boolean(target?.closest('.work-modal-close'));
       setOverDark(
-        Boolean(target?.closest('.whatido, .about, .contact, .footer, .mm, .kbd-hero')),
+        Boolean(target?.closest('.whatido, .about, .contact, .footer, .mm, .kbd-hero')) ||
+          (projectModal && (!projectCard || darkModalKey)),
       );
       setOverRow(
         Boolean(
           target?.closest(
-            '.whatido-item, .about-tl-row, .statement-keycap, .contact-mail, .contact-keycap, .contact-submit, .contact-reset, .footer-top',
+            '.whatido-item, .about-tl-row, .statement-keycap, .contact-mail, .contact-keycap, .contact-submit, .contact-reset, .footer-top, .work-row, .work-modal-close, .work-modal-nav, .work-modal-live',
           ),
         ),
       );

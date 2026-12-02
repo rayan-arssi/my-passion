@@ -5,11 +5,13 @@ import { scrollToId } from '../lib/scroll';
 export default function Navbar({ menuOpen, setMenuOpen }) {
   const [overToolbox, setOverToolbox] = useState(false);
   const [overStatement, setOverStatement] = useState(false);
+  const [overWork, setOverWork] = useState(false);
 
   useEffect(() => {
     const toolbox = document.getElementById('skills');
     const statement = document.getElementById('statement');
-    if (!toolbox && !statement) return undefined;
+    const work = document.getElementById('work');
+    if (!toolbox && !statement && !work) return undefined;
 
     let frame = 0;
 
@@ -18,6 +20,7 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
       const navLine = 46;
       const toolboxRect = toolbox?.getBoundingClientRect();
       const statementRect = statement?.getBoundingClientRect();
+      const workRect = work?.getBoundingClientRect();
 
       setOverToolbox(
         Boolean(toolboxRect && toolboxRect.top <= navLine && toolboxRect.bottom >= navLine),
@@ -28,6 +31,9 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
             statementRect.top <= navLine &&
             statementRect.bottom >= navLine,
         ),
+      );
+      setOverWork(
+        Boolean(workRect && workRect.top <= navLine && workRect.bottom >= navLine),
       );
     };
 
@@ -50,7 +56,7 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
     <motion.header
       className={`nav${overToolbox ? ' nav--toolbox' : ''}${
         overStatement ? ' nav--statement' : ''
-      }`}
+      }${overWork ? ' nav--work' : ''}`}
       initial={{ y: -60, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}

@@ -108,6 +108,20 @@
 	box-shadow: 0 1px 0 #000000;
 }
 
+.nav--work .nav-logo {
+	background: var(--bg);
+	color: var(--cream);
+	box-shadow: 0 4px 0 #000000;
+}
+
+.nav--work .nav-logo:hover {
+	box-shadow: 0 6px 0 #000000;
+}
+
+.nav--work .nav-logo:active {
+	box-shadow: 0 1px 0 #000000;
+}
+
 .nav-logo:focus-visible,
 .nav-menu:focus-visible {
 	outline: 2px solid var(--lime);
