@@ -5,6 +5,7 @@
 
 :root {
   --bg: #1a1a1a;
+  --bg-light: #f2e8dc;
   --surface: #232323;
   --cream: #f2e8dc;
   --cream-dark: #eae0d2;
@@ -12,9 +13,11 @@
   --beige: #e4d8c6;
   --beige-deep: #d6c8b2;
   --ink: #14120f;
+  --key-light: #fbf6ee;
   --orange: #f05a3a;
   --orange-deep: #d94a2e;
   --orange-edge: #c4421f;
+  --orange-text: #e0472b;
   --blue: #3b66ff;
   --blue-edge: #2a4bc4;
   --lime: #c8f06e;

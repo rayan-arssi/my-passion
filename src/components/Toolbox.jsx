@@ -1,100 +1,201 @@
-import { useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Reveal from './Reveal';
-import { skills } from '../data/skills';
+import { TOOL_CATEGORIES, TOOL_COUNT } from '../data/toolbox';
 
-function SkillCard({ skill, mx, my, depth, onHover }) {
-  const x = useTransform(mx, (v) => v * (8 + depth * 12));
-  const y = useTransform(my, (v) => v * (8 + depth * 12));
+const TIP_WIDTH = 200;
+const TIP_GAP = 14;
+const EDGE_MARGIN = 10;
+const NAV_CLEARANCE = 8;
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function ToolKey({ tool, isActive, onHover, onFocus, onBlur, onTap }) {
+  const keyRef = useRef(null);
+  const tipRef = useRef(null);
+  const pointerType = useRef('');
+  const [placement, setPlacement] = useState({ shift: 0, below: false });
+  const tipId = tool.description ? `tool-tip-${slugify(tool.name)}` : undefined;
+
+  useLayoutEffect(() => {
+    if (!isActive || !tool.description) return undefined;
+
+    const update = () => {
+      const element = keyRef.current;
+      if (!element) return;
+
+      const rect = element.getBoundingClientRect();
+      const tipHalf = Math.min(TIP_WIDTH, window.innerWidth - EDGE_MARGIN * 2) / 2;
+      const center = rect.left + rect.width / 2;
+      let shift = 0;
+
+      if (center - tipHalf < EDGE_MARGIN) {
+        shift = EDGE_MARGIN - (center - tipHalf);
+      } else if (center + tipHalf > window.innerWidth - EDGE_MARGIN) {
+        shift = window.innerWidth - EDGE_MARGIN - (center + tipHalf);
+      }
+
+      const navBottom =
+        document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 0;
+      const tipHeight = tipRef.current?.getBoundingClientRect().height ?? 110;
+      const below =
+        rect.top - TIP_GAP - tipHeight < navBottom + NAV_CLEARANCE;
+
+      setPlacement((current) =>
+        current.shift === shift && current.below === below
+          ? current
+          : { shift, below },
+      );
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [isActive, tool.description]);
+
+  const handleClick = (event) => {
+    if (pointerType.current !== 'touch' && pointerType.current !== 'pen') return;
+    onTap(tool, event.currentTarget);
+  };
 
   return (
-    <motion.button
-      className="tool-card"
-      style={{ x, y }}
-      data-cursor="INFO"
-      onMouseEnter={(e) => onHover(skill, e)}
-      onMouseLeave={() => onHover(null)}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-8% 0px' }}
-      transition={{ duration: 0.55, delay: (depth % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <span className="tool-card-inner" style={{ ['--d']: `${(depth % 4) * 0.9}s` }}>
-        <span className="tool-card-name">{skill.name}</span>
-        <span className="tool-card-plus">+</span>
-      </span>
-    </motion.button>
+    <span className={`tool-key-wrap${isActive ? ' is-open' : ''}`}>
+      <button
+        ref={keyRef}
+        type="button"
+        className={`tool-key tool-key--${tool.color}${isActive ? ' is-open' : ''}`}
+        aria-describedby={tipId}
+        onPointerDown={(event) => {
+          pointerType.current = event.pointerType;
+        }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') onHover(tool);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') onHover(null);
+        }}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(':focus-visible')) onFocus(tool);
+        }}
+        onBlur={() => onBlur(tool)}
+        onClick={handleClick}
+      >
+        {tool.name}
+      </button>
+
+      {tool.description && (
+        <span
+          ref={tipRef}
+          id={tipId}
+          role="tooltip"
+          className={`tool-tip${isActive ? ' is-open' : ''}${
+            placement.below ? ' tool-tip--below' : ''
+          }`}
+          style={{ '--tip-shift': `${placement.shift}px` }}
+        >
+          <span className="tool-tip-name">{tool.name}</span>{' '}
+          <span className="tool-tip-text">{tool.description}</span>
+        </span>
+      )}
+    </span>
   );
 }
 
 export default function Toolbox() {
-  const gridRef = useRef(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const smx = useSpring(mx, { stiffness: 60, damping: 20 });
-  const smy = useSpring(my, { stiffness: 60, damping: 20 });
-  const [tip, setTip] = useState(null);
+  const [hoverId, setHoverId] = useState(null);
+  const [focusId, setFocusId] = useState(null);
+  const [tapId, setTapId] = useState(null);
+  const activeId = tapId ?? focusId ?? hoverId;
 
-  const onMove = (e) => {
-    const r = gridRef.current.getBoundingClientRect();
-    mx.set((e.clientX - r.left - r.width / 2) / (r.width / 2));
-    my.set((e.clientY - r.top - r.height / 2) / (r.height / 2));
-  };
+  useEffect(() => {
+    if (!tapId) return undefined;
 
-  const onReset = () => {
-    mx.set(0);
-    my.set(0);
-    setTip(null);
-  };
+    const closeOutside = (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('.tool-key-wrap')) return;
 
-  const showTip = (skill, e) => {
-    if (!skill) return setTip(null);
-    const grid = gridRef.current.getBoundingClientRect();
-    const card = e.currentTarget.getBoundingClientRect();
-    const left = card.left - grid.left;
-    const toLeft = left > grid.width / 2;
-    setTip({ skill, x: left, y: card.top - grid.top + card.height / 2, toLeft });
+      setTapId(null);
+      setHoverId(null);
+      setFocusId(null);
+
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.closest('.tool-key-wrap')) {
+        active.blur();
+      }
+    };
+
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [tapId]);
+
+  const handleTap = (tool, button) => {
+    if (tapId === tool.name) {
+      setTapId(null);
+      setHoverId(null);
+      setFocusId(null);
+      button.blur();
+      return;
+    }
+
+    setTapId(tool.name);
   };
 
   return (
-    <section className="section toolbox" id="skills">
+    <section className="section toolbox" id="skills" aria-labelledby="toolbox-title">
       <div className="container">
-        <header className="section-head">
+        <header className="toolbox-head">
           <Reveal>
-            <h2 className="section-title">MY TOOLBOX</h2>
+            <h2 className="toolbox-title" id="toolbox-title">
+              MY TOOLBOX
+            </h2>
           </Reveal>
-          <Reveal delay={0.12}>
-            <span className="handnote">hover a tool, see how I use it</span>
+          <Reveal delay={0.12} className="toolbox-meta">
+            <span className="toolbox-count" aria-label={`${TOOL_COUNT} tools`}>
+              {TOOL_COUNT}
+            </span>
+            <span className="toolbox-tagline">
+              hover a key, see how I use it
+            </span>
           </Reveal>
         </header>
 
-        <div className="toolbox-grid" ref={gridRef} onMouseMove={onMove} onMouseLeave={onReset}>
-          {skills.map((s, i) => (
-            <SkillCard
-              key={s.name}
-              skill={s}
-              mx={smx}
-              my={smy}
-              depth={i % 4}
-              onHover={showTip}
-            />
-          ))}
+        <div className="toolbox-rows">
+          {TOOL_CATEGORIES.map((category) => (
+            <div className="toolbox-row" key={category.name}>
+              <div className="toolbox-row-head">
+                <span className="toolbox-row-num">{category.number}</span>
+                <h3 className="toolbox-row-name">{category.name}</h3>
+              </div>
 
-          <AnimatePresence>
-            {tip && (
-              <motion.div
-                className={`tool-tip${tip.toLeft ? ' tool-tip--left' : ''}`}
-                style={{ left: tip.x, top: tip.y }}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.85 }}
-                transition={{ duration: 0.2 }}
-              >
-                <span className="tool-tip-name">{tip.skill.name}</span>
-                <span className="tool-tip-text">{tip.skill.use}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              <ul className="toolbox-keys">
+                {category.tools.map((tool) => (
+                  <li className="toolbox-key-item" key={tool.name}>
+                    <ToolKey
+                      tool={tool}
+                      isActive={activeId === tool.name}
+                      onHover={(next) => setHoverId(next?.name ?? null)}
+                      onFocus={(next) => setFocusId(next.name)}
+                      onBlur={(next) =>
+                        setFocusId((current) =>
+                          current === next.name ? null : current,
+                        )
+                      }
+                      onTap={handleTap}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>
