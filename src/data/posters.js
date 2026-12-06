@@ -8,7 +8,7 @@ import barbiePoster from "../images/posters/barbie_poster.png";
 import shiftPoster from "../images/posters/shift_poster.png";
 import magazinePoster from "../images/posters/magazine_post.png";
 import kouchiPoster from "../images/posters/kouchi_card.png";
-import kouchi404 from "../images/posters/kouchi_poster_404.png";
+import kouchi404 from "../images/posters/kouchi_Poster_404.png";
 
 export const POSTER_CATEGORIES = [
 	{ id: "all", label: "ALL" },
