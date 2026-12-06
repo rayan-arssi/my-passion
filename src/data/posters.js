@@ -5,10 +5,10 @@ import footPoster from "../images/posters/foot_poster.webp";
 import iphonePoster from "../images/posters/iphone_post.webp";
 import mePoster from "../images/posters/me_post.webp";
 import barbiePoster from "../images/posters/barbie_poster.png";
-import vibePoster from "../images/posters/vibe_post.png";
 import shiftPoster from "../images/posters/shift_poster.png";
-import yellowPoster from "../images/posters/yellow_post.png";
 import magazinePoster from "../images/posters/magazine_post.png";
+import kouchiPoster from "../images/posters/kouchi_card.png";
+import kouchi404 from "../images/posters/kouchi_poster_404.png";
 
 export const posters = [
 	{
@@ -81,16 +81,18 @@ export const posters = [
 
 	{
 		id: "P10",
-		tag: "MOODBOARD",
+		tag: "KOUCHI",
 		variant: 0,
-		image: vibePoster,
+		image: kouchiPoster,
 		aspect: 842 / 596,
 	},
 	{
 		id: "P11",
-		tag: "MOODBOARD 2",
+		tag: "KOUCHI 404",
 		variant: 0,
-		image: yellowPoster,
-		aspect: 1119 / 789,
+		image: kouchi404,
+		aspect: 1134 / 1600,
 	},
+
+
 ];
