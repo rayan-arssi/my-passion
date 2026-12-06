@@ -18,7 +18,6 @@ try {
     ['SELECTED WORK', html.includes('SELECTED WORK')],
     ['POSTER WALL', html.includes('POSTER WALL')],
     ['WEBSITE PROJECTS', html.includes('WEBSITE PROJECTS')],
-    ['WHAT I DO', html.includes('WHAT I DO')],
     ['HEY, I\'M RAYAN. (split words)', html.includes("HEY,") && html.includes("RAYAN.")],
     ['MY TOOLBOX', html.includes('MY TOOLBOX')],
     ['GOOD DESIGN', html.includes('GOOD DESIGN')],

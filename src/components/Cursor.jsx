@@ -24,14 +24,17 @@ export default function Cursor() {
       const projectModal = Boolean(target?.closest('.work-modal'));
       const projectCard = Boolean(target?.closest('.work-modal-card'));
       const darkModalKey = Boolean(target?.closest('.work-modal-close'));
+      const lightbox = Boolean(target?.closest('.pwall-lightbox'));
+      const lightboxControls = Boolean(target?.closest('.pwall-lightbox-controls'));
       setOverDark(
-        Boolean(target?.closest('.whatido, .about, .contact, .footer, .mm, .kbd-hero')) ||
+        Boolean(target?.closest('.about, .contact, .footer, .mm, .kbd-hero')) ||
+          (lightbox && !lightboxControls) ||
           (projectModal && (!projectCard || darkModalKey)),
       );
       setOverRow(
         Boolean(
           target?.closest(
-            '.whatido-item, .about-tl-row, .statement-keycap, .contact-mail, .contact-keycap, .contact-submit, .contact-reset, .footer-top, .work-row, .work-modal-close, .work-modal-nav, .work-modal-live',
+            '.about-tl-row, .statement-keycap, .contact-mail, .contact-keycap, .contact-submit, .contact-reset, .footer-top, .work-row, .work-modal-close, .work-modal-nav, .work-modal-live, .pwall-tile, .pwall-filter, .pwall-lb-key',
           ),
         ),
       );

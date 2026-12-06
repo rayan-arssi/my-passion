@@ -6,12 +6,14 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
   const [overToolbox, setOverToolbox] = useState(false);
   const [overStatement, setOverStatement] = useState(false);
   const [overWork, setOverWork] = useState(false);
+  const [overPosters, setOverPosters] = useState(false);
 
   useEffect(() => {
     const toolbox = document.getElementById('skills');
     const statement = document.getElementById('statement');
     const work = document.getElementById('work');
-    if (!toolbox && !statement && !work) return undefined;
+    const posters = document.getElementById('posters');
+    if (!toolbox && !statement && !work && !posters) return undefined;
 
     let frame = 0;
 
@@ -21,6 +23,7 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
       const toolboxRect = toolbox?.getBoundingClientRect();
       const statementRect = statement?.getBoundingClientRect();
       const workRect = work?.getBoundingClientRect();
+      const postersRect = posters?.getBoundingClientRect();
 
       setOverToolbox(
         Boolean(toolboxRect && toolboxRect.top <= navLine && toolboxRect.bottom >= navLine),
@@ -34,6 +37,13 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
       );
       setOverWork(
         Boolean(workRect && workRect.top <= navLine && workRect.bottom >= navLine),
+      );
+      setOverPosters(
+        Boolean(
+          postersRect &&
+            postersRect.top <= navLine &&
+            postersRect.bottom >= navLine,
+        ),
       );
     };
 
@@ -56,7 +66,7 @@ export default function Navbar({ menuOpen, setMenuOpen }) {
     <motion.header
       className={`nav${overToolbox ? ' nav--toolbox' : ''}${
         overStatement ? ' nav--statement' : ''
-      }${overWork ? ' nav--work' : ''}`}
+      }${overWork ? ' nav--work' : ''}${overPosters ? ' nav--posters' : ''}`}
       initial={{ y: -60, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}

@@ -6,7 +6,6 @@ import Menu from './components/Menu';
 import Hero from './components/Hero';
 import SelectedWork from './components/SelectedWork';
 import PosterWall from './components/PosterWall';
-import WhatIDo from './components/WhatIDo';
 import About from './components/About';
 import Toolbox from './components/Toolbox';
 import Statement from './components/Statement';
@@ -34,7 +33,6 @@ export default function App() {
         <Hero />
         <SelectedWork />
         <PosterWall />
-        <WhatIDo />
         <About />
         <Toolbox />
         <Statement />
